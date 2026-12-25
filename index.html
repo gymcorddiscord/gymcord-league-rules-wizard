@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gymcord League Rules Wizard</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="vendor/ds-bundle.css">
+<style>
+  :root{
+    --bg:#0A0E14;
+    --surface:#1A1F2E;
+    --surface-2:#212736;
+    --border:#2A3142;
+    --text:#FFFFFF;
+    --text-secondary:#A0AEC0;
+    --text-tertiary:#6B7280;
+    --accent:#00D9FF;
+    --accent-dark:#00ACC1;
+    --accent-purple:#8B5CF6;
+    --success:#10B981;
+    --warning:#F59E0B;
+    --error:#EF4444;
+    --radius-sm:8px;
+    --radius-lg:20px;
+  }
+  :root[data-theme="light"]{
+    --bg:#F8F9FA;
+    --surface:#FFFFFF;
+    --surface-2:#F3F4F6;
+    --border:#E5E7EB;
+    --text:#1F2937;
+    --text-secondary:#6B7280;
+    --text-tertiary:#9CA3AF;
+    --accent:#00ACC1;
+    --accent-dark:#0891B2;
+    --accent-purple:#8B5CF6;
+    --success:#10B981;
+    --warning:#F59E0B;
+    --error:#EF4444;
+  }
+  *{box-sizing:border-box;}
+  button{font-family:inherit;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"M PLUS 1p",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;
+    transition:background-color .2s ease,color .2s ease;
+  }
+  a{color:var(--accent);}
+  .panel, input, select, textarea, .pill-toggle, .emoji-picker-btn, .emoji-picker-panel, .discord-frame{
+    transition:background-color .2s ease,color .2s ease,border-color .2s ease;
+  }
+
+  .is-hidden{display:none !important;}
+
+  .page-intro{
+    max-width:1200px;
+    margin:0 auto;
+    padding:28px 24px 0;
+  }
+  .page-intro h1{
+    margin:0;
+    font-size:22px;
+    letter-spacing:.2px;
+    color:var(--text);
+  }
+  .page-intro p{
+    margin:6px 0 0;
+    color:var(--text-secondary);
+    font-size:14px;
+  }
+
+  .wrap{
+    max-width:1200px;
+    margin:0 auto;
+    padding:28px 24px 80px;
+  }
+
+  .wizard-grid{
+    display:grid;
+    grid-template-columns:minmax(340px,1fr) minmax(340px,460px);
+    gap:24px;
+    align-items:start;
+  }
+  @media (max-width:900px){
+    .wizard-grid{grid-template-columns:1fr;}
+  }
+
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:22px;
+  }
+
+  .section{
+    margin-bottom:26px;
+  }
+  .section:last-child{margin-bottom:0;}
+  .section-title{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:15px;
+    font-weight:700;
+    color:var(--accent);
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    margin:0 0 14px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--border);
+  }
+
+  .field{margin-bottom:16px;}
+  .field:last-child{margin-bottom:0;}
+  label{
+    display:block;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--text);
+    margin-bottom:6px;
+  }
+  .hint{
+    display:block;
+    font-size:12px;
+    color:var(--text-tertiary);
+    margin-top:4px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="datetime-local"],
+  select,
+  textarea{
+    width:100%;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    border-radius:var(--radius-sm);
+    padding:10px 12px;
+    font-size:14px;
+    font-family:inherit;
+    transition:border-color .15s ease;
+  }
+  input:focus,select:focus,textarea:focus{
+    outline:none;
+    border-color:var(--accent);
+  }
+  textarea{resize:vertical;min-height:70px;}
+
+  select{
+    appearance:none;
+    -webkit-appearance:none;
+    -moz-appearance:none;
+    padding-right:36px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23A0AEC0' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 14px center;
+  }
+
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator{
+    cursor:pointer;
+  }
+  :root:not([data-theme="light"]) input[type="datetime-local"]::-webkit-calendar-picker-indicator{
+    filter:invert(1) brightness(1.5);
+  }
+
+  .row2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  .row3{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:12px;
+  }
+  @media (max-width:520px){
+    .row2,.row3{grid-template-columns:1fr;}
+  }
+
+  .pill-toggle{
+    display:inline-flex;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:3px;
+    gap:2px;
+  }
+  .pill-toggle button{
+    border:none;
+    background:transparent;
+    color:var(--text-secondary);
+    padding:7px 16px;
+    border-radius:var(--radius-lg);
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s ease,color .15s ease;
+  }
+  .pill-toggle button.active{
+    background:var(--accent);
+    color:#001217;
+  }
+  .quick-pills{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .quick-pill{
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text-secondary);
+    padding:6px 14px;
+    border-radius:var(--radius-lg);
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .quick-pill:hover{border-color:var(--accent);}
+  .quick-pill.active{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#001217;
+  }
+
+  .emoji-input{
+    width:80px;
+    text-align:center;
+    font-size:20px;
+  }
+
+  .emoji-picker-wrap{
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .emoji-picker-btn{
+    width:42px;
+    height:42px;
+    border-radius:var(--radius-sm);
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    font-size:19px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:border-color .15s ease;
+  }
+  .emoji-picker-btn:hover{border-color:var(--accent);}
+  .emoji-picker-panel{
+    position:absolute;
+    top:calc(100% + 8px);
+    left:0;
+    z-index:20;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    padding:10px;
+    box-shadow:0 12px 28px rgba(0,0,0,.45);
+  }
+  .emoji-picker-panel.hidden{display:none;}
+  .emoji-grid{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:4px;
+  }
+  .emoji-grid button{
+    width:34px;
+    height:34px;
+    border-radius:6px;
+    border:1px solid transparent;
+    background:transparent;
+    font-size:18px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+  }
+  .emoji-grid button:hover{
+    background:var(--surface);
+    border-color:var(--border);
+  }
+
+  .copy-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:var(--accent);
+    color:#001217;
+    border:none;
+    border-radius:var(--radius-lg);
+    padding:10px 20px;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    transition:transform .1s ease,background .15s ease;
+  }
+  .copy-btn:hover{background:var(--accent-dark);}
+  .copy-btn:active{transform:scale(0.97);}
+  .copy-btn.copied{background:var(--success);color:#04231a;}
+  .copy-btn-icon{
+    display:inline-flex;
+    align-items:center;
+  }
+
+  .preview-panel{
+    position:sticky;
+    top:24px;
+  }
+  @media (max-width:900px){
+    .preview-panel{position:static;}
+  }
+  .preview-header{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    margin-bottom:14px;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .discord-frame{
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    padding:16px;
+  }
+  footer{
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 24px 40px;
+    color:var(--text-tertiary);
+    font-size:12.5px;
+  }
+
+  .row3{align-items:end;}
+
+  .main-link{
+    display:inline-block;
+    padding:11px 22px;
+    border-radius:var(--radius-lg);
+    background:var(--accent);
+    color:#001217;
+    font-weight:700;
+    text-decoration:none;
+  }
+  .preview-header h2{margin:0;font-size:15px;flex:1;}
+
+  .post{
+    font-family:"gg sans","Segoe UI",Helvetica,Arial,sans-serif;
+    font-size:14px;
+    overflow-wrap:anywhere;
+    white-space:pre-wrap;
+  }
+  .post h3{margin:14px 0 2px;font-size:16px;}
+  .post-time{background:var(--border);border-radius:3px;padding:0 3px;}
+  .embed{
+    margin-top:8px;
+    padding:12px 14px;
+    background:var(--surface);
+    border-left:4px solid var(--text-tertiary);
+    border-radius:4px;
+  }
+  .embed h3:first-child{margin-top:0;}
+  .embed small{display:block;margin-top:14px;color:var(--text-secondary);}
+  .post-button{
+    display:inline-block;
+    margin-top:8px;
+    padding:7px 16px;
+    border-radius:8px;
+    background:var(--border);
+    font-weight:600;
+  }
+
+  dialog{
+    width:100%;
+    height:100%;
+    max-width:none;
+    max-height:none;
+    margin:0;
+    padding:0;
+    border:none;
+    background:var(--bg);
+    color:var(--text);
+  }
+  dialog[open]{display:flex;flex-direction:column;}
+  body:has(dialog[open]){overflow:hidden;}
+  .intro-body{
+    flex:1;
+    overflow-y:auto;
+    display:grid;
+    grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+    align-content:safe center;
+    align-items:center;
+    gap:28px 56px;
+    width:100%;
+    max-width:1120px;
+    margin:0 auto;
+    padding:32px 24px;
+  }
+  .intro-main h2:focus,.intro-body:focus{outline:none;}
+  .intro-main h2{text-wrap:balance;margin:0;font-size:36px;line-height:1.15;}
+  .intro-lead{margin:12px 0 26px;font-size:19px;}
+  .intro-points{list-style:none;margin:0;padding:0;}
+  .intro-points li{display:flex;gap:14px;margin-bottom:18px;color:var(--text-secondary);font-size:15px;}
+  .intro-points li > span{font-size:22px;line-height:1.2;}
+  .intro-points strong{display:block;color:var(--text);font-size:16px;}
+  .intro-example > p{margin:0 0 8px;font-size:13px;color:var(--text-secondary);}
+  .intro-actions{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    align-items:center;
+    gap:8px 20px;
+    padding:14px 24px;
+    background:var(--surface);
+    border-top:1px solid var(--border);
+  }
+  .intro-actions .main-link{padding:13px 28px;font-size:16px;text-align:center;}
+  .intro-skip,.intro-reopen{
+    background:none;
+    border:none;
+    color:var(--text);
+    font-size:14px;
+    text-decoration:underline;
+    text-underline-offset:3px;
+    cursor:pointer;
+  }
+  .intro-skip{padding:10px;}
+  .intro-reopen{padding:8px 0;text-align:left;}
+  @media (max-width:800px){
+    .intro-body{grid-template-columns:minmax(0,1fr);align-content:start;padding:24px 20px;}
+    .intro-main h2{font-size:28px;}
+    .intro-lead{margin:10px 0 20px;font-size:17px;}
+    .intro-points li{margin-bottom:14px;}
+    .intro-actions{flex-direction:column;align-items:stretch;gap:4px;padding:12px 20px;}
+  }
+</style>
+</head>
+<body>
+
+<dialog id="intro" aria-labelledby="introTitle">
+  <div class="intro-body">
+    <div class="intro-main">
+      <h2 id="introTitle" tabindex="-1" autofocus>Host your league on Gymcord Fantasy</h2>
+      <p class="intro-lead">The fantasy site made only for Gymcord members.</p>
+      <ul class="intro-points">
+        <li><span aria-hidden="true">🤸</span><div><strong>Just for Gymcord</strong>Everyone in your league is a member of our Discord.</div></li>
+        <li><span aria-hidden="true">📣</span><div><strong>Announces your league for you</strong>Your rules are already filled in. The bot posts them in #fantasy with a Join button, and can make your league a private channel.</div></li>
+        <li><span aria-hidden="true">🔒</span><div><strong>Respects your privacy</strong>We don't sell your data or share it with advertisers.</div></li>
+        <li><span aria-hidden="true">🚫</span><div><strong>No ads</strong>None, and it's free to host and play.</div></li>
+        <li><span aria-hidden="true">🛡️</span><div><strong>Secure</strong>You log in with Discord, so we never see your password.</div></li>
+      </ul>
+    </div>
+    <div class="intro-example">
+      <p>Example of what the bot posts</p>
+      <div class="discord-frame">
+        <div class="post">New league, hosted by @you
+<div class="embed"><h3>Theme Chaos</h3>Every round has a new theme. Come draft with us!
+
+🎨 <b>Theme:</b> A new one each round
+⏱️ <b>Time commitment:</b> Normal
+🔰 <b>Good for beginners?</b> Yes
+<h3>📋 Draft</h3>Live draft on the site, snake order. 60 seconds a pick.
+<span class="post-time">Tuesday, January 5, 2027 7:00 PM</span>
+Can't make it? The site picks from your draft list.
+<h3>🔁 Trades</h3>Waiver wire. Put in claims during the week, and the site hands them out Wednesdays at 11:59 PM ET.
+<h3>🤸 Team format</h3>20 gymnasts per team
+10 up / 5 count
+<h3>👥 Spots</h3>3 of 8 taken<small>Please only join if you have time to play, and keep to 5 drafts at a time so everyone gets a turn.</small></div><span class="post-button">Join league</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="intro-actions">
+    <a class="main-link" href="https://gymcorddiscord.github.io/host/">Host on Gymcord Fantasy</a>
+    <button type="button" class="intro-skip" id="introSkip">Continue to the Rules Wizard</button>
+  </div>
+</dialog>
+
+<div id="page-header"></div>
+
+<div class="page-intro">
+  <h1>Gymcord League Rules Wizard</h1>
+  <p>For leagues on Gymlytics, a spreadsheet or another site. Fill this in, then paste the announcement on Discord.</p>
+  <button type="button" class="intro-reopen" id="introReopen">Host on Gymcord Fantasy instead and skip this form</button>
+</div>
+
+<div class="wrap">
+    <div class="wizard-grid">
+    <div class="panel">
+
+      <div class="section">
+        <p class="section-title">Your league</p>
+        <div class="field">
+          <label for="leagueName">League name</label>
+          <input type="text" id="leagueName" placeholder="e.g. Theme Chaos">
+        </div>
+        <div class="field">
+          <label for="pitch">Your pitch</label>
+          <textarea id="pitch" placeholder="What makes your league fun?"></textarea>
+        </div>
+        <div class="field">
+          <label for="theme">Theme (optional)</label>
+          <input type="text" id="theme" placeholder="e.g. A new one each round">
+        </div>
+        <div class="field row2">
+          <div>
+            <label id="timeLabel">Time commitment</label>
+            <div class="pill-toggle" data-group="time" role="group" aria-labelledby="timeLabel">
+              <button type="button">Low</button><button type="button">Normal</button><button type="button">High</button>
+            </div>
+          </div>
+          <div>
+            <label id="beginnersLabel">Good for beginners?</label>
+            <div class="pill-toggle" data-group="beginners" role="group" aria-labelledby="beginnersLabel">
+              <button type="button">No</button><button type="button">Yes</button>
+            </div>
+          </div>
+        </div>
+        <div class="field row2">
+          <div>
+            <label for="platform">Scores and rosters</label>
+            <input type="text" id="platform" value="Gymlytics">
+          </div>
+          <div>
+            <label for="chat">League chat</label>
+            <input type="text" id="chat" value="Gymcord channel">
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <p class="section-title">📋 Draft</p>
+        <div class="field row2">
+          <div>
+            <label for="draftType">Draft type</label>
+            <select id="draftType">
+              <option value="Snake draft">Snake (1, 2, 3, 3, 2, 1)</option>
+              <option value="Rotating draft">Rotating (1, 2, 3, 2, 3, 1)</option>
+              <option value="Autodraft">Autodraft</option>
+              <option value="__other">Other</option>
+            </select>
+            <input type="text" id="draftTypeOther" class="is-hidden" aria-label="Your draft type" placeholder="Your draft type" style="margin-top:8px;">
+          </div>
+          <div id="pickTimeField">
+            <label for="pickTime">Time for each pick</label>
+            <input type="text" id="pickTime" value="14 hours" list="pickTimes">
+            <datalist id="pickTimes"><option value="2 minutes"></option><option value="14 hours"></option></datalist>
+          </div>
+        </div>
+        <div class="field">
+          <label id="startLabel">When does it start?</label>
+          <div class="pill-toggle" data-group="start" role="group" aria-labelledby="startLabel">
+            <button type="button">Pick a time</button><button type="button">When full</button>
+          </div>
+        </div>
+        <div class="field" id="startAtField">
+          <label for="startAt">Draft start, in your time</label>
+          <input type="datetime-local" id="startAt">
+          <span class="hint">Discord shows it to each player in their own time zone.</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <p class="section-title">🔁 Trades</p>
+        <div class="field">
+          <label id="changesLabel">What can teams do after the draft?</label>
+          <div class="quick-pills" role="group" aria-labelledby="changesLabel" style="margin-bottom:0;">
+            <button type="button" class="quick-pill" data-change="injury">Swap injured gymnasts</button>
+            <button type="button" class="quick-pill" data-change="season">Trade during the season</button>
+            <button type="button" class="quick-pill" data-change="late">Add late roster additions</button>
+            <button type="button" class="quick-pill" data-change="none">No trades</button>
+          </div>
+        </div>
+        <div class="field row2" id="injuryFields">
+          <div>
+            <label id="injuryWhenLabel">Injury swaps are open</label>
+            <div class="pill-toggle" data-group="injuryWhen" role="group" aria-labelledby="injuryWhenLabel">
+              <button type="button">Before the season</button><button type="button">All season</button>
+            </div>
+          </div>
+          <div>
+            <label id="seasonEndingLabel">Season-ending injuries only?</label>
+            <div class="pill-toggle" data-group="seasonEnding" role="group" aria-labelledby="seasonEndingLabel">
+              <button type="button">No</button><button type="button">Yes</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="houseRules">House rules (optional)</label>
+          <textarea id="houseRules" placeholder="e.g. Show proof of a season-ending injury"></textarea>
+        </div>
+      </div>
+
+      <div class="section">
+        <p class="section-title">🤸 Teams</p>
+        <div class="field row3">
+          <div><label for="rosterSize">Gymnasts per team</label><input type="number" id="rosterSize" value="25" min="1"></div>
+          <div><label for="up">Up</label><input type="number" id="up" value="15" min="1"></div>
+          <div><label for="count">Count</label><input type="number" id="count" value="5" min="1"></div>
+        </div>
+        <div class="field row2">
+          <div>
+            <label for="maxPlayers">Spots</label>
+            <input type="number" id="maxPlayers" value="8" min="1">
+          </div>
+          <div>
+            <label for="joinEmoji">Emoji to join</label>
+            <div class="emoji-picker-wrap">
+              <input type="text" id="joinEmoji" class="emoji-input" value="🙋" maxlength="8">
+              <button type="button" id="emojiPickerBtn" class="emoji-picker-btn" aria-label="Choose emoji">😀</button>
+              <div class="emoji-picker-panel hidden" id="emojiPickerPanel">
+                <div class="emoji-grid">
+                  <button type="button" data-emoji="🙋">🙋</button>
+                  <button type="button" data-emoji="🙋‍♀️">🙋‍♀️</button>
+                  <button type="button" data-emoji="🙋‍♂️">🙋‍♂️</button>
+                  <button type="button" data-emoji="✋">✋</button>
+                  <button type="button" data-emoji="👍">👍</button>
+                  <button type="button" data-emoji="🙌">🙌</button>
+                  <button type="button" data-emoji="👏">👏</button>
+                  <button type="button" data-emoji="✅">✅</button>
+                  <button type="button" data-emoji="🤸">🤸</button>
+                  <button type="button" data-emoji="🤸‍♀️">🤸‍♀️</button>
+                  <button type="button" data-emoji="🎀">🎀</button>
+                  <button type="button" data-emoji="🏅">🏅</button>
+                  <button type="button" data-emoji="🥇">🥇</button>
+                  <button type="button" data-emoji="⭐">⭐</button>
+                  <button type="button" data-emoji="🌟">🌟</button>
+                  <button type="button" data-emoji="💎">💎</button>
+                  <button type="button" data-emoji="🔥">🔥</button>
+                  <button type="button" data-emoji="💪">💪</button>
+                  <button type="button" data-emoji="🎉">🎉</button>
+                  <button type="button" data-emoji="🐐">🐐</button>
+                  <button type="button" data-emoji="🦄">🦄</button>
+                  <button type="button" data-emoji="👑">👑</button>
+                  <button type="button" data-emoji="💯">💯</button>
+                  <button type="button" data-emoji="🎯">🎯</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="panel preview-panel">
+      <div class="preview-header">
+        <h2>Your announcement</h2>
+        <button class="copy-btn" id="copyBtn">
+          <span id="copyBtnIcon" class="copy-btn-icon"></span>
+          <span id="copyBtnLabel">Copy for Discord</span>
+        </button>
+      </div>
+      <div class="discord-frame"><div class="post" id="preview"></div></div>
+    </div>
+  </div>
+</div>
+
+<footer>Made with &lt;3 by Gymcord &middot; v2.0 &middot; <a href="https://gymcorddiscord.github.io/gymcord-home/terms.html">Terms &amp; Privacy</a></footer>
+
+<script src="vendor/react.js"></script>
+<script src="vendor/react-dom.js"></script>
+<script src="vendor/ds-bundle.js"></script>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  // light/dark mode — persisted, drives both the page chrome and the AppHeader's toggle icon
+  function applyTheme(theme){
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("gymcordWizardTheme", theme);
+  }
+  const savedTheme = localStorage.getItem("gymcordWizardTheme")
+    || (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  applyTheme(savedTheme);
+
+  // mount the real AppHeader (phase="standard") from the Gymcord design system
+  (function(){
+    const h = React.createElement;
+    function PageHeader(){
+      const [theme, setTheme] = React.useState(savedTheme);
+      function handleThemeToggle(next){
+        setTheme(next);
+        applyTheme(next);
+      }
+      return h(window.GymcordDS.AppHeader, { phase:"standard", theme, onThemeToggle: handleThemeToggle });
+    }
+    ReactDOM.createRoot($("page-header")).render(h(PageHeader));
+    ReactDOM.createRoot($("copyBtnIcon")).render(h(window.GymcordDS.CopyIcon, { size:16 }));
+  })();
+
+  // Opens on every visit: Gymcord Fantasy announces its own leagues, so hosts there don't need this form
+  const intro = $("intro");
+  intro.showModal();
+  $("introSkip").addEventListener("click", ()=>{ intro.close(); window.scrollTo(0, 0); });
+  $("introReopen").addEventListener("click", ()=> intro.showModal());
+
+  // pick-one buttons
+  const picked = { time:"Normal", beginners:"No", start:"Pick a time", injuryWhen:"Before the season", seasonEnding:"No" };
+  document.querySelectorAll("[data-group] button").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      picked[btn.parentElement.dataset.group] = btn.textContent;
+      render();
+    });
+  });
+
+  // what teams can change: any mix, or no trades
+  const changes = new Set(["injury"]);
+  document.querySelectorAll("[data-change]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const kind = btn.dataset.change;
+      if(kind === "none") changes.clear();
+      else if(!changes.delete(kind)) changes.add(kind);
+      render();
+    });
+  });
+
+  // emoji picker
+  const emojiPanel = $("emojiPickerPanel");
+  $("emojiPickerBtn").addEventListener("click", (e)=>{
+    e.stopPropagation();
+    emojiPanel.classList.toggle("hidden");
+  });
+  emojiPanel.querySelectorAll("button[data-emoji]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      $("joinEmoji").value = btn.dataset.emoji;
+      emojiPanel.classList.add("hidden");
+      render();
+    });
+  });
+  document.addEventListener("click", (e)=>{
+    if(!emojiPanel.classList.contains("hidden") && !emojiPanel.contains(e.target) && e.target.id !== "emojiPickerBtn"){
+      emojiPanel.classList.add("hidden");
+    }
+  });
+
+  const val = id => $(id).value.trim();
+  const show = (id, on) => $(id).classList.toggle("is-hidden", !on);
+  const sentence = t => /[.!?]$/.test(t) ? t : `${t}.`;
+
+  function draftText(){
+    const type = val("draftType") === "__other" ? val("draftTypeOther") || "Draft" : val("draftType");
+    const pace = type !== "Autodraft" && val("pickTime") ? ` ${val("pickTime")} for each pick.` : "";
+    const at = new Date(val("startAt")).getTime() / 1000;
+    const start = picked.start === "When full" ? "Starts when the league is full."
+      : at ? `<t:${at}:F> (<t:${at}:R>)` : "Start time not set yet.";
+    return `${sentence(type)}${pace}\n${start}`;
+  }
+
+  function tradeText(){
+    const lines = [];
+    if(changes.has("injury")){
+      const who = picked.seasonEnding === "Yes" ? "Swap out gymnasts with season-ending injuries" : "Swap out injured gymnasts";
+      lines.push(`${who}, ${picked.injuryWhen === "All season" ? "all season" : "until the season starts"}.`);
+    }
+    if(changes.has("season")) lines.push("Trades during the season.");
+    if(changes.has("late")) lines.push("You can add gymnasts who join a school's roster late.");
+    if(!lines.length) lines.push("No trades.");
+    const rules = val("houseRules").split("\n").map(l=>l.trim()).filter(Boolean).join(" ");
+    if(rules) lines.push(`**House rules:** ${rules}`);
+    return lines.join("\n");
+  }
+
+  // same order and wording as the Gymcord Fantasy bot's post, so every league reads alike
+  function announcement(){
+    const where = [val("platform") ? `Scores on ${val("platform")}` : null, val("chat") ? `chat in ${val("chat")}` : null].filter(Boolean).join(", ");
+    const facts = [
+      val("theme") ? `🎨 **Theme:** ${val("theme")}` : null,
+      `⏱️ **Time commitment:** ${picked.time}`,
+      `🔰 **Good for beginners?** ${picked.beginners}`,
+      where ? `📍 **Where:** ${where}` : null
+    ].filter(Boolean).join("\n");
+    return [
+      `## ${val("leagueName") || "Your league name"}`,
+      val("pitch") ? `${val("pitch")}\n` : null,
+      facts,
+      `### 📋 Draft\n${draftText()}`,
+      `### 🔁 Trades\n${tradeText()}`,
+      `### 🤸 Team format\n${val("rosterSize")} gymnasts per team\n${val("up")} up / ${val("count")} count`,
+      `### 👥 ${val("maxPlayers")} spots\nReact with ${val("joinEmoji") || "🙋"} to join.`,
+      `-# Please only join if you have time to play, and keep to 5 drafts at a time so everyone gets a turn.`
+    ].filter(Boolean).join("\n");
+  }
+
+  // the preview shows the post the way Discord will, not its symbols
+  function drawPreview(text){
+    const box = $("preview");
+    box.replaceChildren();
+    text.split("\n").forEach(line=>{
+      const mark = line.match(/^(#{2,3}|-#) /);
+      const el = document.createElement(!mark ? "div" : mark[1] === "-#" ? "small" : "h3");
+      (mark ? line.slice(mark[0].length) : line).split(/(\*\*.+?\*\*|<t:\d+:F> \(<t:\d+:R>\))/).forEach(part=>{
+        const time = part.match(/^<t:(\d+):F>/);
+        if(time){
+          const t = document.createElement("span");
+          t.className = "post-time";
+          t.textContent = new Date(time[1] * 1000).toLocaleString("en-US", { dateStyle:"full", timeStyle:"short" });
+          el.append(t);
+        } else if(/^\*\*.+\*\*$/.test(part)){
+          const b = document.createElement("b");
+          b.textContent = part.slice(2, -2);
+          el.append(b);
+        } else el.append(part);
+      });
+      if(!line) el.append(document.createElement("br"));
+      box.append(el);
+    });
+  }
+
+  function render(){
+    document.querySelectorAll("[data-group] button").forEach(btn=>{
+      const on = picked[btn.parentElement.dataset.group] === btn.textContent;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on);
+    });
+    document.querySelectorAll("[data-change]").forEach(btn=>{
+      const on = btn.dataset.change === "none" ? !changes.size : changes.has(btn.dataset.change);
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on);
+    });
+    show("draftTypeOther", val("draftType") === "__other");
+    show("pickTimeField", val("draftType") !== "Autodraft");
+    show("startAtField", picked.start === "Pick a time");
+    show("injuryFields", changes.has("injury"));
+    drawPreview(announcement());
+  }
+  document.querySelectorAll(".wizard-grid input, .wizard-grid select, .wizard-grid textarea").forEach(el=>{
+    el.addEventListener("input", render);
+    el.addEventListener("change", render);
+  });
+
+  function flashCopyBtn(label){
+    $("copyBtnLabel").textContent = label;
+    $("copyBtn").classList.add("copied");
+    setTimeout(()=>{ $("copyBtnLabel").textContent = "Copy for Discord"; $("copyBtn").classList.remove("copied"); }, 1800);
+  }
+  function fallbackCopy(text){
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){}
+    ta.remove();
+    flashCopyBtn(ok ? "Copied" : "Couldn't copy, try again");
+  }
+  $("copyBtn").addEventListener("click", ()=>{
+    const text = announcement();
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(()=> flashCopyBtn("Copied")).catch(()=> fallbackCopy(text));
+    } else fallbackCopy(text);
+  });
+
+  render();
+})();
+</script>
+
+</body>
+</html>
